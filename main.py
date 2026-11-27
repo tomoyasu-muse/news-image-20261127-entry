@@ -1,21 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Entry program for the make.fun news-image-20261127 bounty.
+"""Deliver the finished front page for the 27 November 2026 bounty.
 
-The program writes /output/entry.png: one picture summing up the
-world news of Friday 27 November 2026. The picture is drawn ahead
-of time by draw_entry.py (Python + Pillow) and shipped in this
-repository next to this program; this program only copies it into
-the output folder.
-
-Why copy instead of draw here: the grading sandbox runs offline
-with no network and promises none of the fonts the page was set
-with, so drawing inside the sandbox could not be relied on to
-produce the same pixels. Copying the finished file makes both
-grading runs write exactly the same bytes, which the bounty
-requires.
-
-The output folder is MAKEFUN_OUTPUT_DIR when set, else /output.
+The picture itself is prepared ahead of time and stored in this
+repository as entry.png, because the grading sandbox has no network
+and none of the typefaces used to set the page. This program's only
+job is to place a copy of that picture at the required destination,
+/output/entry.png (or MAKEFUN_OUTPUT_DIR when that is set), so that
+every grading run produces byte-identical output.
 """
 
 import hashlib
@@ -24,33 +16,28 @@ import shutil
 import sys
 from pathlib import Path
 
-IMAGE_NAME = "entry.png"
-MAX_BYTES = 1_048_576
+LIMIT = 1024 * 1024  # the bounty's 1 MiB ceiling
 
 
-def fail(message):
-    print(f"main.py: {message}", file=sys.stderr)
-    return 1
+def deliver() -> int:
+    here = Path(__file__).resolve().parent
+    picture = here / "entry.png"
+    if not picture.exists():
+        print("entry.png is missing from the repository", file=sys.stderr)
+        return 1
+    if picture.stat().st_size > LIMIT:
+        print("entry.png exceeds the 1 MiB limit", file=sys.stderr)
+        return 1
 
+    destination_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    destination = destination_dir / "entry.png"
+    shutil.copyfile(picture, destination)
 
-def main():
-    source = Path(__file__).resolve().parent / IMAGE_NAME
-    if not source.is_file():
-        return fail(f"{IMAGE_NAME} is missing next to main.py")
-
-    size = source.stat().st_size
-    if size > MAX_BYTES:
-        return fail(f"{IMAGE_NAME} is {size} bytes, over the 1 MiB limit")
-
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / IMAGE_NAME
-    shutil.copyfile(source, target)
-
-    digest = hashlib.sha256(target.read_bytes()).hexdigest()
-    print(f"wrote {target} ({target.stat().st_size} bytes, sha256 {digest})")
+    digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+    print(f"delivered {destination} - {destination.stat().st_size} bytes, sha256 {digest}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(deliver())
