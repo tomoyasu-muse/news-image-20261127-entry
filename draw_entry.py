@@ -11,7 +11,10 @@ artwork is used; every glyph on the page comes from this file.
 The stories are the ones that happened, or were first reported, on
 27 November 2026; the reporting behind them is summarised in the
 author's news brief for the day, checked across Reuters, AP, the
-Straits Times, the Business Times, SCMP and the Japan Times.
+Straits Times, the Business Times, SCMP, the Japan Times, Bloomberg
+and AFP. A morning re-check on 28 November added the US Air Force
+Cloud One hack, the Spain migrant-boat deaths and the Nvidia
+Blackwell report, all first reported on 27 November.
 """
 
 from pathlib import Path
@@ -150,11 +153,12 @@ def build_page():
         "support or face another election.")
     right_end = story_block(
         draw, second_col, first_row, column_w,
-        "KOREA",
-        "Six North Koreans sent home by sea",
-        "South Korea repatriates six North Koreans on Friday after their "
-        "boat was found drifting off the east coast. A seventh chose to "
-        "remain, Seoul says.")
+        "UNITED STATES",
+        "Hackers breach Air Force cloud",
+        "Hackers breach the US Air Force's flagship Cloud One platform, "
+        "Reuters reports on Friday, risking sensitive military data. "
+        "Cyber Command is called in; migrations are paused and app "
+        "updates blocked.")
     second_row = max(left_end, right_end) + 16
     story_block(
         draw, MARGIN, second_row, column_w,
@@ -179,14 +183,14 @@ def build_page():
         "WEST BANK: 50 structures demolished in Samra  -  "
         "LATVIA: drone breaches airspace, NATO jets scramble  -  "
         "TOKYO inflation 2.9%, a 16-month high  -  "
-        "CHINA tests floating bridge for a Taiwan landing  -  "
-        "BLACK FRIDAY: US holiday sales seen topping $1tn"
+        "SPAIN: 8-10 dead on migrant boat off Canary Islands  -  "
+        "NVIDIA banned Blackwell chips found in Shanghai"
     )
     paragraph(draw, MARGIN, band_top + 38, ticker_text, load(17, SANS_PLAIN),
               CONTENT_W, FOOT_FG, 23)
     draw.text((MARGIN, band_top + 118),
               "Checked across Reuters, AP, the Straits Times, the Business Times, "
-              "SCMP, the Japan Times and AFP reports.",
+              "SCMP, the Japan Times, Bloomberg and AFP reports.",
               font=load(13, SANS_PLAIN), fill=FOOT_DIM)
 
     target = Path(__file__).resolve().parent / "entry.png"
